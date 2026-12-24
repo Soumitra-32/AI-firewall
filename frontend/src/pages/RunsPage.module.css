@@ -1,0 +1,96 @@
+.heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-5);
+  margin-bottom: var(--space-5);
+}
+
+.heading p {
+  max-width: 40rem;
+  margin-top: var(--space-1);
+  color: var(--ink-muted);
+}
+
+.table tr {
+  border-bottom: 1px solid var(--line);
+}
+
+.table th,
+.table td {
+  padding: var(--space-3) var(--space-4) var(--space-3) 0;
+  vertical-align: baseline;
+}
+
+.table tbody tr {
+  position: relative;
+}
+
+.table tbody tr:hover {
+  background: var(--surface-sunken);
+}
+
+.model {
+  font-size: var(--text-md);
+}
+
+.model a {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* The whole row is clickable, while the link stays the only tab stop. */
+.model a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.model small {
+  display: block;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.before,
+.date {
+  color: var(--ink-muted);
+}
+
+.table strong {
+  font-weight: 600;
+}
+
+@media (max-width: 56rem) {
+  .table thead {
+    display: none;
+  }
+
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  .table tr {
+    display: grid;
+    padding: var(--space-3) 0;
+  }
+
+  .table th,
+  .table td {
+    padding: var(--space-1) 0;
+  }
+
+  .table td {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .table td::before {
+    content: attr(data-label);
+    margin-right: auto;
+    color: var(--ink-muted);
+  }
+}

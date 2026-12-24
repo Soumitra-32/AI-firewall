@@ -1,0 +1,95 @@
+.dialog {
+  width: min(30rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) * 2);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.dialog:focus {
+  outline: none;
+}
+
+.dialog::backdrop {
+  background: rgb(10 15 14 / 45%);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  font-weight: 500;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-weight: 400;
+}
+
+.short input {
+  width: 6rem;
+}
+
+.categories {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.categories legend {
+  margin-bottom: var(--space-1);
+  padding: 0;
+  font-weight: 500;
+}
+
+.categories label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2rem;
+}
+
+.categories input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.count,
+.note {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.note {
+  /* Room for two lines, so the buttons stay put as the text changes. */
+  min-height: 3.1em;
+}
+
+.error {
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--bad-surface);
+  color: var(--bad);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}

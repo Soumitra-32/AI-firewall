@@ -1,0 +1,162 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.crumb,
+.meta {
+  color: var(--ink-muted);
+}
+
+.crumb {
+  margin-bottom: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.progress progress {
+  appearance: none;
+  width: 8rem;
+  height: 6px;
+  border: 0;
+  background: var(--line);
+}
+
+.progress progress::-webkit-progress-bar {
+  background: var(--line);
+}
+
+.progress progress::-webkit-progress-value {
+  background: var(--accent);
+}
+
+.progress progress::-moz-progress-bar {
+  background: var(--accent);
+}
+
+.cancelError {
+  flex-basis: 100%;
+  color: var(--bad);
+}
+
+.error {
+  margin-top: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--bad-surface);
+  overflow-wrap: anywhere;
+}
+
+.section {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.section > figure {
+  margin-top: var(--space-3);
+}
+
+.sectionHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+}
+
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.filter input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.table tr {
+  border-bottom: 1px solid var(--line);
+}
+
+.table th,
+.table td {
+  padding: var(--space-2) var(--space-4) var(--space-2) 0;
+}
+
+.group th {
+  padding-top: var(--space-5);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.row {
+  position: relative;
+}
+
+.row:hover {
+  background: var(--surface-sunken);
+}
+
+.row th {
+  width: 44%;
+  font-size: var(--text-md);
+  font-weight: 400;
+}
+
+.row a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+@media (max-width: 46rem) {
+  .table thead {
+    display: none;
+  }
+
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  .table tr {
+    display: grid;
+    padding: var(--space-2) 0;
+  }
+
+  .row th {
+    width: auto;
+  }
+
+  .table th,
+  .table td {
+    padding: var(--space-1) 0;
+  }
+
+  .table .group th {
+    padding-top: var(--space-4);
+  }
+
+  .table td {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .table td::before {
+    content: attr(data-label);
+    color: var(--ink-muted);
+  }
+}

@@ -1,0 +1,39 @@
+.message {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  max-width: 36rem;
+  padding: var(--space-6) 0;
+}
+
+.message p {
+  color: var(--ink-muted);
+}
+
+.stale {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--bad-surface);
+}
+
+.skeleton {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+}
+
+.bar {
+  height: 2.5rem;
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
+  /* Fast responses should not flash a skeleton. */
+  opacity: 0;
+  animation: appear 200ms 200ms forwards;
+}
+
+@keyframes appear {
+  to {
+    opacity: 1;
+  }
+}

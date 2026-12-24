@@ -1,0 +1,85 @@
+.header {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.inner,
+.main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding-inline: var(--space-5);
+}
+
+.inner {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-6);
+  height: 3.25rem;
+}
+
+.name {
+  align-self: center;
+  font-weight: 600;
+}
+
+.nav {
+  display: flex;
+  gap: var(--space-5);
+}
+
+.nav a {
+  display: flex;
+  align-items: center;
+  border-bottom: 2px solid transparent;
+  /* Matches the border so the label stays optically centered. */
+  border-top: 2px solid transparent;
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+
+.nav a:hover {
+  color: var(--ink);
+}
+
+.nav a[aria-current='page'] {
+  border-bottom-color: var(--accent);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.main {
+  padding-block: var(--space-6) var(--space-7);
+}
+
+.main:focus {
+  outline: none;
+}
+
+.skip {
+  position: absolute;
+  left: var(--space-4);
+  top: -4rem;
+  z-index: 1;
+  padding: var(--space-2) var(--space-4);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.skip:focus {
+  top: var(--space-2);
+}
+
+@media (max-width: 40rem) {
+  .inner,
+  .main {
+    padding-inline: var(--space-4);
+  }
+
+  .inner {
+    gap: var(--space-5);
+  }
+
+  .main {
+    padding-block-start: var(--space-5);
+  }
+}
