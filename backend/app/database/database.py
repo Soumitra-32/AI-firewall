@@ -1,29 +1,33 @@
-"""
-SQLAlchemy engine/session setup. Single source of truth for DB connection
-across the whole project — every later module imports from here.
-"""
+"""Database engine and session handling. Importing this module opens nothing."""
 
-import os
-from dotenv import load_dotenv
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
+
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, declarative_base
+from sqlalchemy.engine import make_url
+from sqlalchemy.orm import Session, sessionmaker
 
-load_dotenv()
-
-DATABASE_URL = os.environ.get(
-    "DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/firewall_lab"
-)
-
-engine = create_engine(DATABASE_URL, pool_pre_ping=True)
-SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
-Base = declarative_base()
+from app.database.models import Base
 
 
-def init_db():
-    """Create all tables. Safe to call repeatedly — no-ops if tables exist."""
-    from . import models  # noqa: F401  (ensures models are registered on Base)
-    Base.metadata.create_all(bind=engine)
+class Database:
+    def __init__(self, url: str) -> None:
+        parsed = make_url(url)
+        if parsed.get_backend_name() == "sqlite" and parsed.database:
+            Path(parsed.database).parent.mkdir(parents=True, exist_ok=True)
+        # Hosted Postgres drops idle connections, so check each one before use.
+        self._engine = create_engine(parsed, pool_pre_ping=True)
+        self._sessions = sessionmaker(self._engine, expire_on_commit=False)
 
+    def create_schema(self) -> None:
+        """Create any missing tables. Existing tables and rows are left alone."""
+        Base.metadata.create_all(self._engine)
 
-def get_session():
-    return SessionLocal()
+    @contextmanager
+    def transaction(self) -> Iterator[Session]:
+        with self._sessions.begin() as session:
+            yield session
+
+    def dispose(self) -> None:
+        self._engine.dispose()

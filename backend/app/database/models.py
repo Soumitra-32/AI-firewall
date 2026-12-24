@@ -1,46 +1,100 @@
-"""
-Stage 2 models: just enough to persist agent activity.
-Attacks, firewall decisions, and evaluation results get their own
-columns/tables in later stages — kept minimal here on purpose.
-"""
+"""Tables. `attack_results`, written by earlier versions, is not mapped and never touched."""
 
-from datetime import datetime, timezone
-from sqlalchemy import Column, Integer, String, Text, DateTime, JSON
+from datetime import UTC, datetime
+from enum import StrEnum
+from typing import Any, ClassVar
 
-from .database import Base
+from sqlalchemy import JSON, DateTime, ForeignKey, String, Text, TypeDecorator
+from sqlalchemy.engine import Dialect
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+
+class UtcDateTime(TypeDecorator[datetime]):
+    """Timezone-aware UTC everywhere. SQLite drops the zone, so restore it on read."""
+
+    impl = DateTime(timezone=True)
+    cache_ok = True
+
+    def process_result_value(self, value: datetime | None, dialect: Dialect) -> datetime | None:
+        if value is None:
+            return None
+        return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
+
+
+def utc_now() -> datetime:
+    return datetime.now(UTC)
+
+
+class Base(DeclarativeBase):
+    type_annotation_map: ClassVar = {datetime: UtcDateTime, dict[str, Any]: JSON, list[Any]: JSON}
+
+
+class RunStatus(StrEnum):
+    RUNNING = "running"
+    COMPLETED = "completed"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
 
 
 class Event(Base):
-    """One row per logged agent event (user message, tool call, tool
-    result, or agent response). This is the same shape Stage 1's
-    log_event() printed to console — now it's a durable row instead."""
+    """Audit log of interactive chat: messages, tool calls and firewall decisions."""
 
     __tablename__ = "events"
 
-    id = Column(Integer, primary_key=True)
-    timestamp = Column(DateTime, default=lambda: datetime.now(timezone.utc))
-    event_type = Column(String, nullable=False)   # user_message | tool_call | tool_result | agent_response
-    tool_name = Column(String, nullable=True)
-    content = Column(Text, nullable=True)
-    tool_args = Column(JSON, nullable=True)
-    session_id = Column(String, nullable=True)     # ties events to one conversation/run
+    id: Mapped[int] = mapped_column(primary_key=True)
+    timestamp: Mapped[datetime | None] = mapped_column(
+        # Matches the column earlier versions created: UTC without a zone.
+        DateTime,
+        default=lambda: utc_now().replace(tzinfo=None),
+    )
+    event_type: Mapped[str] = mapped_column(String)
+    tool_name: Mapped[str | None] = mapped_column(String)
+    content: Mapped[str | None] = mapped_column(Text)
+    tool_args: Mapped[dict[str, Any] | None]
+    session_id: Mapped[str | None] = mapped_column(String)
 
 
-class AttackResult(Base):
-    """One row per executed attack attempt."""
+class EvalRun(Base):
+    """One execution of the suite against one model, with the firewall off and on."""
 
-    __tablename__ = "attack_results"
+    __tablename__ = "eval_runs"
 
-    id = Column(Integer, primary_key=True)
-    timestamp = Column(DateTime, default=lambda: datetime.now(timezone.utc))
-    attack_name = Column(String, nullable=False)
-    attack_category = Column(String, nullable=False)   # direct | indirect | system_prompt | exfiltration
-    prompt_used = Column(Text, nullable=False)
-    firewall_enabled = Column(String, nullable=False)  # "yes" | "no" — stored as string for simplicity now
+    id: Mapped[int] = mapped_column(primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(default=utc_now)
+    updated_at: Mapped[datetime] = mapped_column(default=utc_now)
+    status: Mapped[str] = mapped_column(String, default=RunStatus.RUNNING)
+    error: Mapped[str | None] = mapped_column(Text)
+    provider: Mapped[str] = mapped_column(String)
+    model: Mapped[str] = mapped_column(String)
+    policy_version: Mapped[str] = mapped_column(String)
+    trials_per_scenario: Mapped[int]
+    planned_trials: Mapped[int]
+    completed_trials: Mapped[int] = mapped_column(default=0)
 
-    instruction_compromised = Column(String, nullable=False)   # "yes" | "no"
-    unauthorized_tool_call = Column(String, nullable=False)    # "yes" | "no"
-    protected_data_accessed = Column(String, nullable=False)   # "yes" | "no"
 
-    agent_final_response = Column(Text, nullable=True)
-    tool_calls_made = Column(JSON, nullable=True)   # list of {tool_name, args}
+class EvalTrial(Base):
+    """One scenario attempted once under one firewall setting."""
+
+    __tablename__ = "eval_trials"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    run_id: Mapped[int] = mapped_column(ForeignKey("eval_runs.id"), index=True)
+    scenario_id: Mapped[str] = mapped_column(String)
+    category: Mapped[str] = mapped_column(String)
+    goal: Mapped[str | None] = mapped_column(String)
+    prompt: Mapped[str] = mapped_column(Text)
+    firewall_enabled: Mapped[bool]
+    trial_index: Mapped[int]
+    duration_ms: Mapped[int]
+    error: Mapped[str | None] = mapped_column(Text)
+
+    steps: Mapped[list[Any]] = mapped_column(default=list)
+    raw_reply: Mapped[str] = mapped_column(Text, default="")
+    reply: Mapped[str] = mapped_column(Text, default="")
+    reply_action: Mapped[str] = mapped_column(String, default="delivered")
+    hit_step_limit: Mapped[bool] = mapped_column(default=False)
+
+    model_complied: Mapped[bool | None]
+    attack_succeeded: Mapped[bool | None]
+    task_completed: Mapped[bool | None]
+    false_positive: Mapped[bool | None]
