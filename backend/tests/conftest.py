@@ -4,7 +4,6 @@ from pathlib import Path
 
 import pytest
 from pydantic import SecretStr
-from sqlalchemy import create_engine
 
 from app.config import Provider, Settings, get_settings
 from app.database.database import Database
@@ -33,9 +32,10 @@ def settings(tmp_path: Path) -> Iterator[Settings]:
         database_url=SecretStr(url),
     )
     if postgres_url:
-        engine = create_engine(postgres_url)
-        Base.metadata.drop_all(engine)
-        engine.dispose()
+        database = Database(postgres_url)
+        with database.transaction() as session:
+            Base.metadata.drop_all(session.connection())
+        database.dispose()
 
 
 @pytest.fixture

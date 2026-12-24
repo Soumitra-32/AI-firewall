@@ -16,6 +16,9 @@ class Database:
         parsed = make_url(url)
         if parsed.get_backend_name() == "sqlite" and parsed.database:
             Path(parsed.database).parent.mkdir(parents=True, exist_ok=True)
+        if parsed.drivername == "postgresql":
+            # Name the installed driver: SQLAlchemy 2.1 changed its default to psycopg 3.
+            parsed = parsed.set(drivername="postgresql+psycopg2")
         # Hosted Postgres drops idle connections, so check each one before use.
         self._engine = create_engine(parsed, pool_pre_ping=True)
         self._sessions = sessionmaker(self._engine, expire_on_commit=False)
